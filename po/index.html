@@ -492,9 +492,9 @@
         html += `<td>${escapeHtml(row.tglKirim || "")}</td>`;
         html += `<td>`;
         html += `<div style="display:flex; gap:6px;">`;
-        html += `<button class="btn btn-sm btn-icon btn-icon-edit" onclick="bukaEdit('${escapeHtml(row.barang)}-${escapeHtml(row.jumlah)}-${escapeHtml(row.satuan)}-${escapeHtml(row.status)}')" title="Edit">✏️</button>`;
-        html += `<button class="btn btn-sm btn-icon btn-icon-delete" onclick="hapusData('${escapeHtml(row.barang)}-${escapeHtml(row.jumlah)}-${escapeHtml(row.satuan)}-${escapeHtml(row.status)}')" title="Hapus">🗑️</button>`;
-        html += `<a href="javascript:void(0);" class="btn btn-sm btn-icon" onclick="kirimWa('${escapeHtml(row.barang)}-${escapeHtml(row.jumlah)}-${escapeHtml(row.satuan)}-${escapeHtml(row.status)}')" title="Kirim WA" style="background:#25d3aa;color:#fff;">💬 WA</a>`;
+        html += `<button class="btn btn-sm btn-icon btn-icon-edit" onclick="bukaEdit(${row.id})" title="Edit">✏️</button>`;
+        html += `<button class="btn btn-sm btn-icon btn-icon-delete" onclick="hapusData(${row.id})" title="Hapus">🗑️</button>`;
+        html += `<a href="javascript:void(0);" class="btn btn-sm btn-icon" onclick="kirimWa(${row.id})" title="Kirim WA" style="background:#25d3aa;color:#fff;">💬 WA</a>`;
         html += `</div>`;
         html += `</td>`;
         html += `</tr>`;
@@ -576,14 +576,6 @@
     }
 
     async function hapusData(id) {
-      // id format: barang-jumlah-satuan-status
-      const parts = id.split("-");
-      if (parts.length < 4) {
-        showAlert("error", "Data tidak ditemukan.");
-        return;
-      }
-      const [barang, jumlah, satuan, status] = parts;
-
       if (!confirm("Hapus data ini? Tindakan ini permanen.")) return;
 
       try {
@@ -602,14 +594,6 @@
     }
 
     async function bukaEdit(id) {
-      // id format: barang-jumlah-satuan-status
-      const parts = id.split("-");
-      if (parts.length < 4) {
-        showAlert("error", "Data tidak ditemukan.");
-        return;
-      }
-      const [barang, jumlah, satuan, status] = parts;
-
       try {
         const resp = await fetch(`${SHEET_URL}?action=detail&id=${encodeURIComponent(id)}`);
         const data = await resp.json();
@@ -693,14 +677,6 @@
     document.addEventListener("DOMContentLoaded", loadAll);
   
     async function kirimWa(id) {
-      // id format: barang-jumlah-satuan-status
-      const parts = id.split("-");
-      if (parts.length < 4) {
-        showAlert("error", "Data tidak ditemukan.");
-        return;
-      }
-      const [barang, jumlah, satuan, status] = parts;
-
       try {
         const resp = await fetch(`${SHEET_URL}?action=detail&id=${encodeURIComponent(id)}`);
         const data = await resp.json();
@@ -717,7 +693,7 @@
           `👤 Nama: ${data.pelanggan || "—"}`,
           `📍 Alamat: ${data.alamat || "—"}`,
           `📅 Tanggal Pemesan: ${data.tglPesan || "—"}`,
-          `📌 Barang: ${barang}-${jumlah}-${satuan}-${status}`,
+          `📌 Barang: ${data.barang}-${data.jumlah}-${data.satuan}-${data.status}`,
           `━━━━━━━━━━━━━━`
         ].join("\n");
 
